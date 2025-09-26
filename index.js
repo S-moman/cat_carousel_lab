@@ -4,8 +4,10 @@ import {
   createCarouselItem,
   start,
 } from "./Carousel.js";
+import {initialLoad as startCar} from "./javaScriptAxious.js";
 
 // import axios from "axios";
+startCar()
 
 // The breed selection input element.
 const breedSelect = document.getElementById("breedSelect");
@@ -33,29 +35,29 @@ const API_KEY =
 
 async function initialLoad() {
   const getCats = await fetch(`https://api.thecatapi.com/v1/breeds/`);
-  console.log(getCats);
+  // console.log(getCats);
   const catData = await getCats.json();
   // console.log(catData);
 
   catData.forEach((breed) => {
     // console.log(breed.name);
-    // console.log(breedSelect);
+    console.log(breedSelect);
     // creating new options
     const createOption = document.createElement("option");
     createOption.value = breed.id;
     createOption.textContent = breed.name;
 
     breedSelect.appendChild(createOption);
-    breedSelect.addEventListener('selectstart', getCatData)
+    
     
   });
 
   // each value attribute needs to equal the id
   // each display text is equal to name of the breed
-  start()
+  getCatData({target: {value: 'abys'} })
 }
 
-initialLoad();
+// initialLoad();
 
 
 /**
@@ -80,52 +82,31 @@ async function getCatData(e) {
   const getCatInfo = await fetch(
     `https://api.thecatapi.com/v1/images/search?limit=10&breed_ids=${e.target.value}&api_key=` + API_KEY
   );
-  // console.log(e.target.value)
+  console.log(e.target.value)
   const catData = await getCatInfo.json();
-  // console.log(catData);
+  console.log(catData);
   
   catData.forEach((info) => {
     const catImages = info.url;
     const catImageId = info.id;
     const catImageAlt = info.breeds[0].name;
-    // const carousel = document.getElementsByClassName('carouselItemTemplate');
-    // console.log(carousel)
-    // carousel.innerHTML = '';
     
     let newCarousel = createCarouselItem(catImages, catImageId, catImageAlt);
-
-
     appendCarousel(newCarousel);
 
     infoDump.innerHTML = `
     <div><b>Origin:</b> ${info.breeds[0].origin}</div>
     <br>
     <div><b>Description:</b> ${info.breeds[0].description}
+    </div><br>
+    <div><b>Temperament:</b> ${info.breeds[0].temperament}
     </div>`
     
-
     
-    start()
   })
 }
 
 
-// async function getCatData() {
-//     const getCats = await fetch(`https://api.thecatapi.com/v1/breeds/`);
-
-//    const catData = await getCats.json();
-//    console.log(catData);
-
-//    catData.forEach((info) => {
-//     console.log(info.affection_level)
-//     // grab information
-//     // append
-//    })
-// }
-
-// getCatData();
-
-// getCatData()
 
 /**
  * 3. Fork your own sandbox, creating a new one named "JavaScript Axios Lab."
@@ -139,6 +120,30 @@ async function getCatData(e) {
  *   by setting a default header with your API key so that you do not have to
  *   send it manually with all of your requests! You can also set a default base URL!
  */
+// async function initialLoad() {
+//   const getCats = await fetch(`https://api.thecatapi.com/v1/breeds/`);
+//   // console.log(getCats);
+//   const catData = await getCats.json();
+//   // console.log(catData);
+
+//   catData.forEach((breed) => {
+//     // console.log(breed.name);
+//     console.log(breedSelect);
+//     // creating new options
+//     const createOption = document.createElement("option");
+//     createOption.value = breed.id;
+//     createOption.textContent = breed.name;
+
+//     breedSelect.appendChild(createOption);
+    
+    
+//   });
+
+//   // each value attribute needs to equal the id
+//   // each display text is equal to name of the breed
+//   getCatData({target: {value: 'abys'} })
+// }
+
 /**
  * 5. Add axios interceptors to log the time between request and response to the console.
  * - Hint: you already have access to code that does this!
